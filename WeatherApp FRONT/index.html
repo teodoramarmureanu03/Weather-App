@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- head: include meta tags, titlu paginii, css extern si fonturi google -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora Weather</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- background animated aurora + particule -->
+    <div class="aurora-bg">
+        <div class="aurora-orb orb-1"></div>
+        <div class="aurora-orb orb-2"></div>
+        <div class="aurora-orb orb-3"></div>
+
+        <!-- particule decorative pentru efect vizual -->
+        <div class="particles-container">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+        </div>
+    </div>
+
+    <!-- pagina principala a aplicatiei (vizibila dupa login) -->
+    <div id="main-app-page" class="app-container">
+
+        <!-- icon user: folosit pentru login/logout si accesare pagini auth -->
+        <a href="#" id="authLinkBtn" class="user-icon-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+        </a>
+
+        <!-- bara de cautare + sugestii + buton logout -->
+        <div class="search-container">
+            
+            <!-- input pentru cautarea oraselor -->
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="M21 21l-4.35-4.35"></path>
+                </svg>
+                <input type="text" id="cityInput" placeholder="Cauta un oras..." autocomplete="off">
+            </div>
+
+            <!-- container sugestii autocomplete -->
+            <div class="suggestions-container" id="suggestionsContainer">
+                <div class="suggestions-list" id="suggestionsList"></div>
+            </div>
+
+            <!-- buton logout vizibil doar cand userul este autentificat -->
+            <button id="logoutBtn" class="logout-btn hidden">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Logout</span>
+            </button>
+        </div>
+
+        <!-- card principal cu vremea curenta -->
+        <div class="weather-card main-card animate-fade-in">
+            <div class="glow-effect"></div>
+
+            <!-- numele orasului + timpul local -->
+            <div class="location-info">
+                <h1 id="cityName">--</h1>
+                <p id="currentTime">--</p>
+            </div>
+
+            <!-- buton pentru adaugare oras la favorite (cloud) -->
+            <button id="favoriteToggleBtn" class="favorite-toggle-btn">
+                <svg id="favoriteIcon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+            </button>
+
+            <!-- temperatura curenta -->
+            <div class="current-temp">
+                <span id="temperature">--</span>
+                <span class="degree">°</span>
+            </div>
+
+            <!-- descrierea vremii (ex: cloudy, sunny) -->
+            <div class="weather-condition">
+                <p id="condition">--</p>
+            </div>
+
+            <!-- temperatura maxima si minima -->
+            <div class="temp-range">
+                <span>H: <span id="highTemp">--</span>°</span>
+                <span>L: <span id="lowTemp">--</span>°</span>
+            </div>
+        </div>
+
+        <!-- lista de orase favorite salvate -->
+        <div class="weather-card favorites-card glass-card animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="card-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"></path>
+                </svg>
+                <span>ORASE FAVORITE</span>
+            </div>
+
+            <!-- container ce se populeaza din js -->
+            <div class="favorites-list-container" id="favoritesList"></div>
+
+            <!-- mesaj afisat cand nu exista favorite -->
+            <div class="favorites-empty-state" id="favoritesEmptyState">
+                <p>Adauga orase la favorite pentru a le salva in cloud!</p>
+            </div>
+        </div>
+
+        <!-- prognoza meteo pe ore -->
+        <div class="weather-card forecast-card glass-card animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="card-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 6v6l4 2"></path>
+                </svg>
+                <span>PROGNOZA PE ORE</span>
+            </div>
+
+            <!-- valori orare generate din api -->
+            <div class="hourly-container" id="hourlyForecast"></div>
+        </div>
+
+        <!-- prognoza meteo pe 7 zile -->
+        <div class="weather-card forecast-card glass-card animate-fade-in" style="animation-delay: 0.3s;">
+            <div class="card-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>PROGNOZA PE 7 ZILE</span>
+            </div>
+            <div class="daily-container" id="dailyForecast"></div>
+        </div>
+
+        <!-- carduri detaliate: uv, feels like, humidity, wind, visibility, pressure -->
+        <div class="details-grid">
+
+            <!-- card index uv -->
+            <div class="weather-card detail-card glass-card animate-fade-in" style="animation-delay: 0.4s;">
+                <div class="card-header">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    </svg>
+                    <span>INDEX UV</span>
+                </div>
+
+                <!-- valoare uv + bara progres -->
+                <div class="detail-value" id="uvIndex">--</div>
+                <div class="detail-label" id="uvLabel">--</div>
+                <div class="uv-bar">
+                    <div class="uv-progress" id="uvProgress"></div>
+                </div>
+            </div>
+
+            <!-- card feels like -->
+            <div class="weather-card detail-card glass-card animate-fade-in" style="animation-delay: 0.45s;">
+                <div class="card-header">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                    </svg>
+                    <span>SE SIMTE CA</span>
+                </div>
+
+                <div class="detail-value"><span id="feelsLike">--</span>°</div>
+                <div class="detail-label" id="feelsLikeLabel">similar cu temperatura actuala.</div>
+            </div>
+
+            <!-- card umiditate -->
+            <div class="weather-card detail-card glass-card animate-fade-in" style="animation-delay: 0.5s;">
+                <div class="card-header">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                    </svg>
+                    <span>UMIDITATE</span>
+                </div>
+
+                <div class="detail-value"><span id="humidity">--</span>%</div>
+                <div class="detail-label" id="humidityLabel">punct de roua: --°</div>
+            </div>
+
+            <!-- card vant -->
+            <div class="weather-card detail-card glass-card animate-fade-in" style="animation-delay: 0.55s;">
+                <div class="card-header">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+                    </svg>
+                    <span>VANT</span>
+                </div>
+
+                <!-- busola + ac vant -->
+                <div class="wind-compass">
+                    <div class="compass-circle">
+                        <span class="compass-direction n">N</span>
+                        <span class="compass-direction e">E</span>
+                        <span class="compass-direction s">S</span>
+                        <span class="compass-direction w">V</span>
+
+                        <!-- acul busolei animat -->
+                        <div class="compass-needle" id="windNeedle"></div>
+
+                        <!-- viteza vantului -->
+                        <div class="wind-speed-center">
+                            <span id="windSpeed">--</span>
+                            <span class="wind-unit">km/h</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- card vizibilitate -->
+            <div class="weather-card detail-card glass-card animate-fade-in" style="animation-delay: 0.6s;">
+                <div class="card-header">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <span>VIZIBILITATE</span>
+                </div>
+
+                <div class="detail-value"><span id="visibility">--</span> km</div>
+                <div class="detail-label" id="visibilityLabel">--</div>
+            </div>
+
+            <!-- card presiune -->
+            <div class="weather-card detail-card glass-card animate-fade-in" style="animation-delay: 0.65s;">
+                <div class="card-header">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 2v20M2 12h20"></path>
+                        <circle cx="12" cy="12" r="10"></circle>
+                    </svg>
+                    <span>PRESIUNE</span>
+                </div>
+                <div class="detail-value"><span id="pressure">--</span></div>
+                <div class="detail-label">hPa</div>
+            </div>
+        </div>
+
+        <!-- overlay afisat cand se incarca datele meteo -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner"></div>
+        </div>
+
+        <!-- mesaj de eroare cand nu se gaseste orasul -->
+        <div class="error-message" id="errorMessage">
+            <p>Orasul nu a fost gasit. Incercati din nou.</p>
+        </div>
+    </div>
+
+    <!-- pagina login (ascunsa initial) -->
+    <div id="login-page" class="full-screen-view hidden">
+        <div class="app-container auth-page-container">
+            <div class="auth-box glass-card animate-fade-in">
+                <h2>LOGARE</h2>
+                <p class="auth-subtitle">Accesati contul pentru a salva favoritele.</p>
+
+                <!-- input mail + parola -->
+                <input type="text" id="loginUsername" placeholder="ID utilizator">
+                <input type="password" id="loginPassword" placeholder="Parola">
+
+                <!-- buton conectare -->
+                <button id="authLoginBtn">LOGARE</button>
+
+                <!-- linkuri schimbare pagina + guest mode -->
+                <div class="switch-mode">
+                    <p>Nu aveti cont?
+                        <a href="#" id="switchToSignup" class="auth-link">Inregistrati-va aici</a>
+                    </p>
+                    <a href="#" id="guestLogin" class="auth-link">Continuati ca invitat</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- pagina signup (ascunsa initial) -->
+    <div id="signup-page" class="full-screen-view hidden">
+        <div class="app-container auth-page-container">
+            <div class="auth-box glass-card animate-fade-in">
+                <h2>INREGISTRARE</h2>
+                <p class="auth-subtitle">Creati rapid un cont Aurora Weather.</p>
+
+                <!-- input-uri pentru cont nou -->
+                <input type="text" id="signupUsername" placeholder="Email">
+                <input type="password" id="signupPassword" placeholder="Creati o parola">
+                <input type="password" id="signupConfirmPassword" placeholder="Confirmati parola">
+
+                <!-- buton inregistrare -->
+                <button id="authSignupBtn">INREGISTRARE</button>
+
+                <!-- link schimbare mod + guest mode -->
+                <div class="switch-mode">
+                    <p>Aveti deja cont?
+                        <a href="#" id="switchToLogin" class="auth-link">Autentificati-va</a>
+                    </p>
+                    <a href="#" id="guestSignup" class="auth-link">Continuati ca invitat</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- script principal javascript -->
+    <script src="script.js"></script>
+</body>
+</html>
